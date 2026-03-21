@@ -474,12 +474,14 @@ extension PackageInfo.Target {
         public enum Rule: String, Codable, Hashable {
             case process
             case copy
+            case embedInCode
 
             public init(from decoder: Decoder) throws {
-                // Xcode 14 format
+                // Xcode 14 format (object with associated values, e.g. {"process": {"localization": null}})
                 enum RuleXcode14: Codable, Equatable {
                     case process(localization: String?)
                     case copy
+                    case embedInCode
                 }
 
                 if let kind = try? RuleXcode14(from: decoder) {
@@ -488,6 +490,8 @@ extension PackageInfo.Target {
                         self = .process
                     case .copy:
                         self = .copy
+                    case .embedInCode:
+                        self = .embedInCode
                     }
                 } else if let singleValue = try? decoder.singleValueContainer().decode(String.self) {
                     switch singleValue {
@@ -495,6 +499,8 @@ extension PackageInfo.Target {
                         self = .process
                     case "copy":
                         self = .copy
+                    case "embedInCode", "embed_in_code":
+                        self = .embedInCode
                     default:
                         throw DecodingError
                             .dataCorrupted(.init(
