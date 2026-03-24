@@ -1,6 +1,8 @@
+import FileSystemTesting
 import Foundation
 import Mockable
 import Path
+import Testing
 import TuistAlert
 import TuistAutomation
 import TuistCache
@@ -16,8 +18,6 @@ import TuistServer
 import TuistSupport
 import TuistXCResultService
 import XcodeGraph
-import FileSystemTesting
-import Testing
 
 @testable import TuistKit
 @testable import TuistTesting
@@ -206,66 +206,63 @@ struct TestServiceTests {
                 passthroughXcodeBuildArguments: .any
             )
             .willProduce { _, scheme, _, _, _, _, _, _, _, _, _, _, _, _ in
-                self.testedSchemes.append(scheme)
+                testedSchemes.append(scheme)
             }
     }
 
-    @Test func test_validateParameters_noParameters() throws {
+    @Test func validateParameters_noParameters() throws {
         try TestService.validateParameters(testTargets: [], skipTestTargets: [])
     }
 
-    @Test func test_validateParameters_nonConflictingParameters_target() throws {
+    @Test func validateParameters_nonConflictingParameters_target() throws {
         try TestService.validateParameters(
             testTargets: [TestIdentifier(string: "test1")],
             skipTestTargets: [TestIdentifier(string: "test1/class1")]
         )
     }
 
-    @Test func test_validateParameters_with_testTargets_and_no_skipTestTargets() throws {
+    @Test func validateParameters_with_testTargets_and_no_skipTestTargets() throws {
         try TestService.validateParameters(
             testTargets: [TestIdentifier(target: "TestTarget", class: "TestClass")],
             skipTestTargets: []
         )
     }
 
-    @Test func test_validateParameters_nonConflictingParameters_targetClass() throws {
+    @Test func validateParameters_nonConflictingParameters_targetClass() throws {
         try TestService.validateParameters(
             testTargets: [TestIdentifier(string: "test1/class1")],
             skipTestTargets: [TestIdentifier(string: "test1/class1/method1")]
         )
     }
 
-    @Test func test_validateParameters_conflictingParameters_target_doesNotThrow() throws {
+    @Test func validateParameters_conflictingParameters_target_doesNotThrow() throws {
         let testTargets = try [TestIdentifier(string: "test1")]
         let skipTestTargets = try [TestIdentifier(string: "test2")]
         try TestService.validateParameters(
-                testTargets: testTargets,
-                skipTestTargets: skipTestTargets
-            )
+            testTargets: testTargets,
+            skipTestTargets: skipTestTargets
         )
     }
 
-    @Test func test_validateParameters_conflictingParameters_targetClass_doesNotThrow() throws {
+    @Test func validateParameters_conflictingParameters_targetClass_doesNotThrow() throws {
         let testTargets = try [TestIdentifier(string: "test1/class1")]
         let skipTestTargets = try [TestIdentifier(string: "test1/class2")]
         try TestService.validateParameters(
-                testTargets: testTargets,
-                skipTestTargets: skipTestTargets
-            )
+            testTargets: testTargets,
+            skipTestTargets: skipTestTargets
         )
     }
 
-    @Test func test_validateParameters_conflictingParameters_targetClassMethod_doesNotThrow() throws {
+    @Test func validateParameters_conflictingParameters_targetClassMethod_doesNotThrow() throws {
         let testTargets = try [TestIdentifier(string: "test1/class1/method1")]
         let skipTestTargets = try [TestIdentifier(string: "test1/class2/method2")]
         try TestService.validateParameters(
-                testTargets: testTargets,
-                skipTestTargets: skipTestTargets
-            )
+            testTargets: testTargets,
+            skipTestTargets: skipTestTargets
         )
     }
 
-    @Test func test_validateParameters_duplicatedParameters_target() throws {
+    @Test func validateParameters_duplicatedParameters_target() throws {
         let testTargets = try [TestIdentifier(string: "test1")]
         let skipTestTargets = try [TestIdentifier(string: "test1")]
         let error = TestServiceError.duplicatedTestTargets(Set(testTargets))
@@ -278,7 +275,7 @@ struct TestServiceTests {
         )
     }
 
-    @Test func test_validateParameters_duplicatedParameters_targetClass() throws {
+    @Test func validateParameters_duplicatedParameters_targetClass() throws {
         let testTargets = try [TestIdentifier(string: "test1/class1")]
         let skipTestTargets = try [TestIdentifier(string: "test1/class1")]
         let error = TestServiceError.duplicatedTestTargets(Set(testTargets))
@@ -291,7 +288,7 @@ struct TestServiceTests {
         )
     }
 
-    @Test func test_validateParameters_duplicatedParameters_targetClassMethod() throws {
+    @Test func validateParameters_duplicatedParameters_targetClassMethod() throws {
         let testTargets = try [TestIdentifier(string: "test1/class1/method1")]
         let skipTestTargets = try [TestIdentifier(string: "test1/class1/method1")]
         let error = TestServiceError.duplicatedTestTargets(Set(testTargets))
@@ -304,7 +301,7 @@ struct TestServiceTests {
         )
     }
 
-    @Test func test_throws_an_error_when_config_is_not_for_generated_project() async throws {
+    @Test func throws_an_error_when_config_is_not_for_generated_project() async throws {
         // Given
         givenGenerator()
         let path = try temporaryPath()
@@ -330,7 +327,7 @@ struct TestServiceTests {
         )
     }
 
-    @Test func test_run_generates_project() async throws {
+    @Test func run_generates_project() async throws {
         // Given
         givenGenerator()
         let path = try temporaryPath()
@@ -347,7 +344,7 @@ struct TestServiceTests {
         )
     }
 
-    @Test func test_run_tests_with_specified_arch() async throws {
+    @Test func run_tests_with_specified_arch() async throws {
         // Given
         givenGenerator()
         given(buildGraphInspector)
@@ -409,7 +406,7 @@ struct TestServiceTests {
         )
     }
 
-    @Test func test_run_tests_with_passthrough_destination() async throws {
+    @Test func run_tests_with_passthrough_destination() async throws {
         // Given
         givenGenerator()
         given(configLoader)
@@ -478,7 +475,7 @@ struct TestServiceTests {
             .called(1)
     }
 
-    @Test func test_run_tests_for_only_specified_scheme() async throws {
+    @Test func run_tests_for_only_specified_scheme() async throws {
         // Given
         givenGenerator()
         given(buildGraphInspector)
@@ -524,7 +521,7 @@ struct TestServiceTests {
         #expect(testedSchemes == ["TestScheme"])
     }
 
-    @Test func test_run_tests_all_project_schemes() async throws {
+    @Test func run_tests_all_project_schemes() async throws {
         // Given
         givenGenerator()
         given(buildGraphInspector)
@@ -572,7 +569,7 @@ struct TestServiceTests {
         )
     }
 
-    @Test func test_run_uploads_to_local_cache_storage_when_no_upload() async throws {
+    @Test func run_uploads_to_local_cache_storage_when_no_upload() async throws {
         // Given
         givenGenerator()
 
@@ -666,7 +663,7 @@ struct TestServiceTests {
             .called(0)
     }
 
-    @Test func test_run_tests_individual_scheme() async throws {
+    @Test func run_tests_individual_scheme() async throws {
         // Given
         givenGenerator()
         given(buildGraphInspector)
@@ -717,7 +714,7 @@ struct TestServiceTests {
         #expect(testedSchemes == ["ProjectSchemeOne"])
     }
 
-    @Test func test_run_tests_individual_scheme_with_no_test_actions() async throws {
+    @Test func run_tests_individual_scheme_with_no_test_actions() async throws {
         // Given
         try await withMockedDependencies {
             givenGenerator()
@@ -762,7 +759,7 @@ struct TestServiceTests {
         }
     }
 
-    @Test func test_throws_when_scheme_does_not_exist_and_initial_graph_is_nil() async throws {
+    @Test func throws_when_scheme_does_not_exist_and_initial_graph_is_nil() async throws {
         // Given
         givenGenerator()
         given(generator)
@@ -772,7 +769,7 @@ struct TestServiceTests {
                     path,
                     .test(
                         projects: [
-                            try self.temporaryPath(): .test(schemes: [
+                            try temporaryPath(): .test(schemes: [
                                 .test(name: "ProjectSchemeTwo"),
                             ]),
                         ]
@@ -797,7 +794,7 @@ struct TestServiceTests {
         )
     }
 
-    @Test func test_throws_scheme_does_not_exist_in_initial_graph() async throws {
+    @Test func throws_scheme_does_not_exist_in_initial_graph() async throws {
         // Given
         givenGenerator()
         given(buildGraphInspector)
@@ -841,7 +838,7 @@ struct TestServiceTests {
         )
     }
 
-    @Test func test_skips_running_tests_when_scheme_is_in_initial_graph_only() async throws {
+    @Test func skips_running_tests_when_scheme_is_in_initial_graph_only() async throws {
         try await withMockedDependencies {
             // Given
             givenGenerator()
@@ -879,7 +876,7 @@ struct TestServiceTests {
         }
     }
 
-    @Test func test_skips_running_tests_when_all_tests_are_cached() async throws {
+    @Test func skips_running_tests_when_all_tests_are_cached() async throws {
         try await withMockedDependencies {
             // Given
             givenGenerator()
@@ -913,7 +910,7 @@ struct TestServiceTests {
         }
     }
 
-    @Test func test_skips_running_tests_when_all_tests_are_cached_with_a_custom_result_bundle_path()
+    @Test func skips_running_tests_when_all_tests_are_cached_with_a_custom_result_bundle_path()
         async throws
     {
         try await withMockedDependencies {
@@ -953,7 +950,7 @@ struct TestServiceTests {
         }
     }
 
-    @Test func test_run_tests_when_part_is_cached() async throws {
+    @Test func run_tests_when_part_is_cached() async throws {
         try await withMockedDependencies {
             // Given
             givenGenerator()
@@ -1124,7 +1121,7 @@ struct TestServiceTests {
         }
     }
 
-    @Test func test_run_tests_stores_only_test_target_hashes_not_dependency_hashes() async throws {
+    @Test func run_tests_stores_only_test_target_hashes_not_dependency_hashes() async throws {
         try await withMockedDependencies {
             // Given
             // TargetATests (.unitTests) depends on FrameworkA (.framework).
@@ -1211,7 +1208,7 @@ struct TestServiceTests {
         }
     }
 
-    @Test func test_run_tests_caches_passing_targets_when_some_targets_fail() async throws {
+    @Test func run_tests_caches_passing_targets_when_some_targets_fail() async throws {
         // Given
         let projectPath = try temporaryPath().appending(component: "ProjectOne")
         givenGenerator()
@@ -1287,7 +1284,7 @@ struct TestServiceTests {
                 passthroughXcodeBuildArguments: .any
             )
             .willProduce { _, scheme, _, _, _, _, _, _, _, _, _, _, _, _ in
-                self.testedSchemes.append(scheme)
+                testedSchemes.append(scheme)
                 throw NSError.test()
             }
 
@@ -1376,7 +1373,7 @@ struct TestServiceTests {
             .called(1)
     }
 
-    @Test func test_run_tests_when_part_is_cached_and_scheme_is_passed() async throws {
+    @Test func run_tests_when_part_is_cached_and_scheme_is_passed() async throws {
         try await withMockedDependencies {
             // Given
             givenGenerator()
@@ -1521,7 +1518,7 @@ struct TestServiceTests {
         }
     }
 
-    @Test func test_run_tests_with_skipped_targets() async throws {
+    @Test func run_tests_with_skipped_targets() async throws {
         // Given
         given(configLoader)
             .loadConfig(path: .any)
@@ -1571,7 +1568,7 @@ struct TestServiceTests {
         #expect(testedSchemes == ["ProjectSchemeOneTests"])
     }
 
-    @Test func test_run_filters_test_targets_not_in_scheme() async throws {
+    @Test func run_filters_test_targets_not_in_scheme() async throws {
         // Given
         // Scheme has only "TargetA" in its test action — "PrunedTarget" was removed by selective testing
         let projectPath = try temporaryPath().appending(component: "Project")
@@ -1657,7 +1654,7 @@ struct TestServiceTests {
             )
             .willProduce { _, scheme, _, _, _, _, _, _, _, _, testTargets, _, _, _ in
                 capturedTestTargets = testTargets
-                self.testedSchemes.append(scheme)
+                testedSchemes.append(scheme)
             }
 
         // When — user passes both TargetA (present) and PrunedTarget (not in scheme)
@@ -1674,7 +1671,7 @@ struct TestServiceTests {
         #expect(capturedTestTargets == [try TestIdentifier(target: "TargetA", class: nil)])
     }
 
-    @Test func test_run_tests_all_project_schemes_when_fails() async throws {
+    @Test func run_tests_all_project_schemes_when_fails() async throws {
         // Given
         givenGenerator()
         given(buildGraphInspector)
@@ -1711,7 +1708,7 @@ struct TestServiceTests {
                 passthroughXcodeBuildArguments: .any
             )
             .willProduce { _, scheme, _, _, _, _, _, _, _, _, _, _, _, _ in
-                self.testedSchemes.append(scheme)
+                testedSchemes.append(scheme)
                 throw NSError.test()
             }
         try fileHandler.touch(
@@ -1739,7 +1736,7 @@ struct TestServiceTests {
         //        )
     }
 
-    @Test func test_run_tests_when_no_project_schemes_present() async throws {
+    @Test func run_tests_when_no_project_schemes_present() async throws {
         try await withMockedDependencies {
             // Given
             givenGenerator()
@@ -1767,7 +1764,7 @@ struct TestServiceTests {
         }
     }
 
-    @Test func test_run_uses_resource_bundle_path() async throws {
+    @Test func run_uses_resource_bundle_path() async throws {
         // Given
         givenGenerator()
         let expectedResourceBundlePath = try temporaryPath()
@@ -1826,7 +1823,7 @@ struct TestServiceTests {
             .called(1)
     }
 
-    @Test func test_run_uses_resource_bundle_path_when_not_a_symlink() async throws {
+    @Test func run_uses_resource_bundle_path_when_not_a_symlink() async throws {
         // Given
         givenGenerator()
         let xcresultPath = try temporaryPath().appending(component: "bundle.xcresult")
@@ -1875,7 +1872,7 @@ struct TestServiceTests {
             .called(1)
     }
 
-    @Test func test_run_saves_resource_bundle_when_cloud_is_configured() async throws {
+    @Test func run_saves_resource_bundle_when_cloud_is_configured() async throws {
         // Given
         givenGenerator()
         configLoader.reset()
@@ -1938,7 +1935,7 @@ struct TestServiceTests {
             .called(1)
     }
 
-    @Test func test_run_uses_resource_bundle_path_with_given_scheme() async throws {
+    @Test func run_uses_resource_bundle_path_with_given_scheme() async throws {
         // Given
         givenGenerator()
         let expectedResourceBundlePath = try temporaryPath()
@@ -2011,7 +2008,7 @@ struct TestServiceTests {
         #expect(existsResultBundlePathInCacheDirectory)
     }
 
-    @Test func test_run_passes_retry_count_as_argument() async throws {
+    @Test func run_passes_retry_count_as_argument() async throws {
         // Given
         givenGenerator()
         given(configLoader)
@@ -2068,7 +2065,7 @@ struct TestServiceTests {
             .called(1)
     }
 
-    @Test func test_run_defaults_retry_count_to_zero() async throws {
+    @Test func run_defaults_retry_count_to_zero() async throws {
         // Given
         givenGenerator()
         given(buildGraphInspector)
@@ -2143,7 +2140,7 @@ struct TestServiceTests {
             .called(1)
     }
 
-    @Test func test_run_test_plan_success() async throws {
+    @Test func run_test_plan_success() async throws {
         // Given
         givenGenerator()
         let testPlan = "TestPlan"
@@ -2294,7 +2291,7 @@ struct TestServiceTests {
         )
     }
 
-    @Test func test_run_test_plan_with_no_explicit_targets() async throws {
+    @Test func run_test_plan_with_no_explicit_targets() async throws {
         // Given
         givenGenerator()
         let testPlan = "TestPlan"
@@ -2425,7 +2422,7 @@ struct TestServiceTests {
         )
     }
 
-    @Test func test_build_scheme_with_test_plans_and_no_explicit_targets() async throws {
+    @Test func build_scheme_with_test_plans_and_no_explicit_targets() async throws {
         // Given
         givenGenerator()
         let testPlan = "TestPlan1"
@@ -2574,7 +2571,7 @@ struct TestServiceTests {
             .called(1)
     }
 
-    @Test func test_run_test_plan_failure() async throws {
+    @Test func run_test_plan_failure() async throws {
         // Given
         givenGenerator()
         let testPlan = "TestPlan"
@@ -2646,7 +2643,7 @@ struct TestServiceTests {
         }
     }
 
-    @Test func test_run_logsWarningWhenInspectResultBundleFails() async throws {
+    @Test func run_logsWarningWhenInspectResultBundleFails() async throws {
         try await withMockedDependencies {
             // Given
             givenGenerator()
@@ -2700,7 +2697,7 @@ struct TestServiceTests {
         }
     }
 
-    @Test func test_run_fetches_quarantined_tests_and_skips_them() async throws {
+    @Test func run_fetches_quarantined_tests_and_skips_them() async throws {
         // Given
         givenGenerator()
         let path = try temporaryPath()
@@ -2825,7 +2822,7 @@ struct TestServiceTests {
             .called(1)
     }
 
-    @Test func test_run_does_not_fetch_quarantined_tests_when_skipQuarantine_is_true() async throws {
+    @Test func run_does_not_fetch_quarantined_tests_when_skipQuarantine_is_true() async throws {
         // Given
         givenGenerator()
         let path = try temporaryPath()
@@ -2914,7 +2911,7 @@ struct TestServiceTests {
             .called(1)
     }
 
-    @Test func test_run_does_not_fetch_quarantined_tests_when_fullHandle_is_nil() async throws {
+    @Test func run_does_not_fetch_quarantined_tests_when_fullHandle_is_nil() async throws {
         // Given
         givenGenerator()
         let path = try temporaryPath()
@@ -3002,7 +2999,7 @@ struct TestServiceTests {
             .called(1)
     }
 
-    @Test func test_run_logs_warning_when_fetching_quarantined_tests_fails() async throws {
+    @Test func run_logs_warning_when_fetching_quarantined_tests_fails() async throws {
         // Given
         givenGenerator()
         let path = try temporaryPath()
@@ -3121,7 +3118,7 @@ struct TestServiceTests {
             .willReturn(generator)
     }
 
-    fileprivate func testRun(
+    private func testRun(
         runId: String = "run-id",
         schemeName: String? = nil,
         clean: Bool = false,
