@@ -274,6 +274,11 @@ public final class TestService { // swiftlint:disable:this type_body_length
                 "The 'tuist test' command is for generated projects or Swift packages. Please use 'tuist xcodebuild test' instead."
             )
         let cacheStorage = try await cacheStorageFactory.cacheStorage(config: config)
+        let resolvedCacheProfile = try config.resolveCacheProfile(
+            ignoreBinaryCache: ignoreBinaryCache,
+            includedTargets: [],
+            cacheProfile: nil
+        )
 
         let destination = try await destination(
             arguments: passthroughXcodeBuildArguments,
@@ -289,7 +294,7 @@ public final class TestService { // swiftlint:disable:this type_body_length
             skipUITests: skipUITests,
             skipUnitTests: skipUnitTests,
             configuration: configuration,
-            ignoreBinaryCache: ignoreBinaryCache,
+            cacheProfile: resolvedCacheProfile,
             ignoreSelectiveTesting: ignoreSelectiveTesting,
             cacheStorage: cacheStorage,
             destination: destination
